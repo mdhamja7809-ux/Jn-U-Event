@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><title>JMU Media Carnival – Event Control</title>
+<style>
+@font-face{font-family:Ador;src:url(assets/fonts/LiAdorNoirritRegular.ttf)}
+@font-face{font-family:Ador;font-weight:600 900;src:url(assets/fonts/LiAdorNoirritSemiBold.ttf)}
+:root{--bg:#121214;--p1:#1a1a1e;--p2:#232329;--p3:#2f2f37;--ln:#36363f;--tx:#f1f0f3;--mu:#a5a3ae;--live:#e5352b;--next:#1f9d57;--br:#cb2588;--am:#f0b429;--r:8px}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden}
+body{background:var(--bg);color:var(--tx);font:16px/1.45 Ador,"Segoe UI",sans-serif;display:grid;grid-template:56px 1fr/370px minmax(0,1fr) 370px;min-width:1240px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:var(--p3);border:1px solid transparent;border-radius:var(--r);padding:8px 13px;cursor:pointer;white-space:nowrap}
+button:hover{background:#3b3b45}button:active{transform:translateY(1px)}button:disabled{opacity:.4;cursor:default}
+:focus-visible{outline:2px solid #7cb8ff;outline-offset:1px}
+button.pri{background:var(--br)}button.pri:hover{background:#e02d98}button.txt{background:none;padding:6px 8px;color:var(--mu)}button.txt:hover{color:var(--tx);background:var(--p3)}
+button.on{background:var(--am);color:#1c1400}button.danger{color:#ff8f86}
+input,select,textarea{background:#101013;border:1px solid var(--ln);border-radius:var(--r);padding:8px 10px;width:100%}
+textarea{resize:vertical;min-height:64px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--br);flex:none}input[type=range]{padding:0;border:0;background:none;accent-color:var(--br)}
+label.f{display:block;font-size:14px;color:var(--mu);margin-bottom:11px}label.f>*{margin-top:3px;color:var(--tx);font-size:16px}
+label.ck{display:flex;gap:9px;align-items:center;margin-bottom:9px;cursor:pointer}
+.num{font-family:"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 16px;background:var(--p1);border-bottom:1px solid var(--ln)}
+header img{height:40px}header h1{font-size:18px;font-weight:600}header .sp{flex:1}
+.clk{font-size:22px;font-weight:600}.clk small{font:14px Ador;color:var(--mu);margin-right:7px}
+#st{display:flex;align-items:center;gap:8px;font-size:15px}#st i{width:11px;height:11px;border-radius:50%;background:#6c6a76}#st.ok i{background:#35c46f}#st.bad i{background:var(--am)}
+aside,main{min-height:0;display:flex;flex-direction:column}
+aside{background:var(--p1)}#left{border-right:1px solid var(--ln)}#right{border-left:1px solid var(--ln)}
+.hd{display:flex;align-items:center;gap:6px;padding:11px 14px;border-bottom:1px solid var(--ln)}.hd h2{font-size:17px;font-weight:600;flex:1}
+#list{overflow:auto;flex:1;padding:8px;list-style:none}
+.sg{display:grid;grid-template-columns:20px 1fr auto;gap:0 8px;padding:9px 8px;border-radius:var(--r);border:1px solid transparent;margin-bottom:3px;position:relative}
+.sg:hover{background:var(--p2)}.sg.sel{background:var(--p2);border-color:var(--ln)}.sg.off{opacity:.42}
+.sg.islive{background:rgba(229,53,43,.16)}.sg.isnext{background:rgba(31,157,87,.14)}.sg.islive.sel,.sg.isnext.sel{border-color:#5b5a66}
+.sg.drop::before{content:"";position:absolute;left:0;right:0;top:-3px;height:3px;background:#7cb8ff;border-radius:2px}
+.gr{cursor:grab;color:#75737f;font-size:17px;line-height:24px;text-align:center;user-select:none}
+.nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;cursor:pointer}.mt{font-size:13.5px;color:var(--mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mv{display:flex;gap:2px;align-items:start}.mv button{padding:1px 8px;background:none;color:var(--mu)}.mv button:hover{background:var(--p3);color:var(--tx)}
+.cs{grid-column:2/-1;display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.cs button{font-size:14px;padding:3px 10px;background:var(--p3)}.cs .live,.tag.live{background:var(--live);color:#fff}.cs .next,.tag.next{background:var(--next);color:#fff}
+.tag{font-size:13px;padding:1px 8px;border-radius:5px;background:var(--p3);white-space:nowrap}
+main{padding:14px;gap:12px;overflow:auto}
+.mons{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:14px;align-items:start}
+.mon h3{font-size:16px;font-weight:600;display:flex;gap:9px;align-items:center;margin-bottom:7px;min-height:27px}.mon h3 span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.scr{aspect-ratio:16/9;background:#000;border:3px solid var(--p3);border-radius:6px;overflow:hidden;position:relative}
+#mL .scr{border-color:var(--live)}#mL .scr:fullscreen{border:0;border-radius:0;width:100vw;height:100vh;aspect-ratio:auto;cursor:none}#mN .scr{border-color:var(--next)}.scr iframe{border:0;width:100%;height:100%;pointer-events:none;display:block}
+#vb{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.75);padding:2px 10px;border-radius:5px;font-size:14px}
+#note{background:var(--p1);border-radius:var(--r);padding:10px 12px;margin-top:12px;font-size:15px;white-space:pre-wrap;max-height:150px;overflow:auto}#note:empty{display:none}
+.scrub{display:grid;grid-template-columns:auto auto 1fr auto;gap:12px;align-items:center;background:var(--p1);border-radius:var(--r);padding:10px 14px}
+#rem{font-size:30px;font-weight:600;min-width:92px;text-align:right;line-height:1}#rem.end{color:var(--am)}
+.go{flex:1;min-height:84px;max-height:190px;display:grid;grid-template-columns:150px 1fr;gap:12px}
+#prev{font-size:18px}#next{background:var(--next);font-size:26px;font-weight:600;padding:20px;overflow:hidden;text-overflow:ellipsis}#next:hover{background:#25b565}#next.arm{background:var(--am);color:#1c1400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row .sp{flex:1}kbd{font:12px "Segoe UI",sans-serif;background:rgba(0,0,0,.35);border-radius:4px;padding:1px 6px;margin-left:6px;color:inherit}
+#sw{background:#3a2d08;border-radius:var(--r);padding:9px 14px;font-size:15px}.lock{opacity:.45}.lock input{cursor:not-allowed}.lock em{float:right;font-style:normal;font-size:13px;color:var(--am)}
+#msg{min-height:26px;color:var(--am)}
+.tabs{display:flex;border-bottom:1px solid var(--ln);padding:0 6px}.tabs button{flex:1;background:none;border-radius:0;padding:14px 4px 11px;color:var(--mu);border-bottom:3px solid transparent}.tabs button[aria-selected=true]{color:var(--tx);border-color:var(--br)}
+.pane{flex:1;overflow:auto;padding:16px}.pane h3{font-size:16px;font-weight:600;margin:20px 0 10px}.pane h3:first-child{margin-top:0}.pane p{color:var(--mu);font-size:14.5px;margin-bottom:10px}
+.md{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;margin-bottom:10px}.md .th{width:96px;height:54px;background:#000;border-radius:5px;object-fit:contain;display:grid;place-items:center;font-size:13px;color:var(--mu)}.md div{min-width:0}.md small{display:block;color:var(--mu);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#big{font-size:74px;font-weight:600;text-align:center;line-height:1.1;padding:10px 0 16px}#big.warn{color:var(--am)}#big.over{color:#ff6a5f}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:12px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#log{font-size:14px;max-height:230px;overflow:auto}#log div{display:flex;gap:10px;padding:4px 0;border-bottom:1px solid var(--p2)}#log span{color:var(--mu)}
+dialog{background:var(--p1);color:var(--tx);border:1px solid var(--ln);border-radius:12px;padding:22px;width:440px;margin:auto}dialog::backdrop{background:rgba(0,0,0,.6)}dialog h2{font-size:20px;margin-bottom:14px}dialog .opt{display:grid;gap:8px;margin-bottom:14px}dialog .opt button{text-align:left;padding:12px 14px;white-space:normal}dialog .opt small{display:block;color:var(--mu);font-size:14px}
+#ck div{display:flex;justify-content:space-between;gap:10px;padding:5px 0;font-size:15px}#ck .ok{color:#4fd387}#ck .no{color:#ff8f86}
+#gd{width:min(1180px,94vw);height:min(860px,92vh);padding:0;overflow:hidden}#gd[open]{display:grid;grid-template:minmax(0,1fr) auto/270px minmax(0,1fr)}
+#gn{background:var(--bg);padding:18px 12px;display:flex;flex-direction:column;gap:4px;overflow:auto}#gn button{background:none;text-align:left;white-space:normal;display:flex;gap:11px;padding:11px 12px;color:var(--mu)}#gn button:hover{background:var(--p2);color:var(--tx)}#gn button[aria-current]{background:var(--p3);color:var(--tx);font-weight:600}#gn span{color:#f07cc4}
+#gc{overflow:auto;padding:26px 32px}#gc h2{font-size:30px;line-height:1.25;margin-bottom:6px}#gc .lead{font-size:18px;color:var(--mu);margin-bottom:18px}#gc img{width:100%;border-radius:10px;display:block;aspect-ratio:16/9}#gc ol{font-size:19px;line-height:1.5;padding-left:30px;margin:20px 0;list-style:bengali;max-width:46em}#gc li{margin-bottom:9px;padding-left:6px}#gc .nb{background:#3a2d08;border-radius:var(--r);padding:12px 16px;font-size:17px}
+#gn p{color:var(--mu);font-size:14px;padding:0 4px}.os,.two{display:grid;grid-template-columns:1fr 1fr;gap:6px}.os{margin:2px 0 14px}#gn small{display:block;font-weight:600;font-size:13px}#gn .ok{color:#4ade80}#gn .bad{color:#ffd24a}#gc .no{background:#ffd24a;color:#23063f;border-radius:var(--r);padding:16px 20px;margin-bottom:18px}#gc .no b{font-size:26px;line-height:1.25}#gc .no p{font-size:18px;margin:4px 0 12px}#gc .no button{background:#23063f;color:#fff}
+#gn .os button{justify-content:center;background:var(--p2)}#gn .os button[aria-pressed=true]{background:#cb2588;color:#fff;font-weight:600}.two{gap:10px;margin-bottom:8px}.two button{padding:14px 8px}
+#by{margin-top:auto;align-self:flex-end;display:flex;gap:9px;align-items:center;background:none;color:var(--mu);font-size:14px;padding:6px 8px}#by i{width:24px;height:24px;border:1.5px solid currentColor;border-radius:50%;font:italic 700 15px/21px Georgia,serif;text-align:center}#by:hover{color:var(--tx)}
+#bd{width:480px;text-align:center;padding:30px}#bd h2{font-size:24px;line-height:1.3}#bd p{color:var(--mu);margin-bottom:18px;line-height:1.5}#bd a{display:block;background:#cb2588;color:#fff;border-radius:var(--r);padding:13px;font-weight:600;font-size:18px;text-decoration:none;user-select:text;margin-bottom:16px}#bd small{display:block;color:var(--mu);margin-bottom:14px;font-size:15px}#bd small b{color:var(--tx)}
+#gd footer{grid-column:1/-1;display:flex;gap:10px;align-items:center;padding:12px 18px;border-top:1px solid var(--ln);background:var(--p1)}#gd footer .sp{flex:1}
+[hidden]{display:none!important}
+</style></head><body>
+<header><img src="assets/logo.webp" alt="JMU Media Carnival"><h1>Event Control</h1><div class="sp"></div>
+<div class="clk num"><small>অনুষ্ঠান চলছে</small><span id="el">00:00:00</span></div><div class="clk num"><small>এখন সময়</small><span id="now"></span></div>
+<div id="st"><i></i><span></span></div><button id="guide">গাইড দেখুন</button><button class="txt" id="open" title="প্রজেক্টর Extend মোডে থাকলে">আলাদা স্টেজ উইন্ডো</button><button class="pri" id="pres">প্রেজেন্ট শুরু করুন<kbd>F5</kbd></button></header>
+<aside id="left"><div class="hd"><h2>অনুষ্ঠানের ক্রম</h2><button class="txt" id="undo" disabled>আগেরটা ফেরান</button><button id="add">+ যোগ</button></div><ol id="list"></ol></aside>
+<main>
+<div id="sw" hidden><b>এই Chrome-এ graphics acceleration বন্ধ আছে, তাই হালকা মোডে চলছে।</b> <span id="swt">পুরো মসৃণ চালাতে এটা বন্ধ করে ফোল্ডারের “START Event Control” ফাইলটা দিয়ে খুলুন।</span></div><div class="mons"><section class="mon" id="mL"><h3><span class="tag live">LIVE</span><span id="tL"></span></h3><div class="scr"><iframe allow="autoplay *" src="stage.html#live" title="লাইভ প্রিভিউ"></iframe></div></section>
+<section class="mon" id="mN"><h3><span class="tag next">NEXT</span><span id="tN"></span></h3><div class="scr"><iframe src="stage.html#next" title="পরেরটার প্রিভিউ"></iframe><span id="vb" hidden>ভিডিও</span></div><div id="note"></div></section></div>
+<div class="scrub"><button id="pp">পজ<kbd>P</kbd></button><button id="re">শুরু থেকে</button><input type="range" id="sk" min="0" max="1000" value="0" aria-label="ভিডিওর সময়"><div id="rem" class="num">--:--</div></div>
+<div class="go"><button id="prev">আগেরটা<kbd>←</kbd></button><button id="next"></button></div>
+<div class="row"><button id="bk">কালো স্ক্রিন<kbd>B</kbd></button><button id="lg">শুধু লোগো<kbd>L</kbd></button><button id="mu">মিউট<kbd>M</kbd></button><label class="row" style="gap:8px;color:var(--mu)">সাউন্ড<input type="range" id="vo" min="0" max="100" style="width:130px"></label></div>
+<div id="msg" role="status"></div>
+<button id="by" aria-haspopup="dialog"><i>i</i>About this software</button>
+</main>
+<aside id="right"><div class="tabs" role="tablist"><button role="tab" data-t="ed">এডিট</button><button role="tab" data-t="tm">টাইমার</button><button role="tab" data-t="an">ঘোষণা</button><button role="tab" data-t="se">সেটিংস</button></div>
+<div class="pane" id="ed"></div>
+<div class="pane" id="tm"><div id="big" class="num">00:00</div><div class="g3"><button id="tgo" class="pri">শুরু</button><button id="tm1">− ১ মিনিট</button><button id="tp1">+ ১ মিনিট</button></div><div class="g3"><button data-m="15">১৫ মিনিট</button><button data-m="30">৩০ মিনিট</button><button data-m="45">৪৫ মিনিট</button></div>
+<div class="g2"><label class="f">কত মিনিট<input type="number" id="tmin" min="1" max="600"></label><label class="f">শেষের সতর্কতা (মিনিট)<input type="number" id="twarn" min="0" max="60"></label></div>
+<label class="ck"><input type="checkbox" id="tshow">স্টেজ স্ক্রিনেও টাইমার দেখাও</label><label class="ck"><input type="checkbox" id="tauto">গেস্টের থাম্বনেল এলে টাইমার নিজে শুরু হবে</label></div>
+<div class="pane" id="an"><h3>নামের ফিতা</h3><p>স্ক্রিনের নিচে বাঁ পাশে নাম ভেসে উঠবে। থাম্বনেলে নাম আগে থেকেই আছে, তাই লোগো বা নিজের ছবি-ভিডিওর ওপর ব্যবহার করুন।</p><label class="f">বড় লেখা<input id="la"></label><label class="f">ছোট লেখা<input id="lb"></label><div class="row"><button id="lt">স্টেজে দেখান</button><button class="txt" id="lf">লাইভ গেস্টের তথ্য বসান</button></div>
+<h3>নিচে চলমান ঘোষণা</h3><label class="f">ঘোষণা<textarea id="kt" placeholder="যেমন: অনুগ্রহ করে সবাই নিজের আসন গ্রহণ করুন"></textarea></label><button id="kb">স্টেজে চালান</button></div>
+<div class="pane" id="se"><h3>অনুষ্ঠান</h3><label class="f">শুরুর সময়<input type="time" id="sst"></label><label class="ck"><input type="checkbox" id="guard">ভিডিও চলার সময় Next দুইবার চাপতে হবে (শুধু প্যানেল থেকে)</label><label class="ck"><input type="checkbox" id="auto">ভিডিও শেষ হলে নিজে থেকে পরেরটায় যাবে</label>
+<h3>প্রজেক্টর ও স্ক্রিন শেয়ার</h3><p><b id="rz" class="num" style="color:var(--tx);font-weight:600"></b><br><span id="rz2"></span></p><label class="ck"><input type="checkbox" id="lite">হালকা মোড: ওয়্যারলেস বা অনলাইন শেয়ারে আটকে গেলে চালু করুন</label>
+<h3>কন্ট্রোলার</h3><p>প্রেজেন্টেশন ক্লিকার আর গেমপ্যাড লাগালেই চলবে। কোনো বাটন কাজ না করলে এখানে সেট করুন।</p><div id="keys"></div><p id="kl">কন্ট্রোলারের একটা বাটন চেপে দেখুন।</p><h3>শুরুর আগের চেক</h3><button id="chk">সব ফাইল পরীক্ষা করুন</button><div id="ck" style="margin-top:8px"></div>
+<h3>ব্যাকআপ</h3><p>সব পরিবর্তন এই কম্পিউটারে নিজে থেকে সেভ হয়। অন্য কম্পিউটারে নিতে ব্যাকআপ ফাইলও সাথে নিন।</p><div class="row"><button id="ex">ব্যাকআপ নামান</button><button id="im">ব্যাকআপ খুলুন</button></div>
+<h3>আজকের লগ</h3><div id="log"></div><div class="row" style="margin-top:10px"><button id="lx">লগ নামান (CSV)</button><button class="txt" id="rs">ঘড়ি ও লগ নতুন করে শুরু</button></div>
+<h3>রিসেট</h3><button class="danger" id="df">শুরুর তালিকায় ফিরে যান</button></div></aside>
+<dialog id="dlg"></dialog><dialog id="bd" aria-labelledby="bh"><h2 id="bh">Looking for event control software like this for your business?</h2><p>Run your whole show from one screen: videos, guests, timers and announcements, all in your own branding.</p><a href="mailto:amirhamja.me251@gmail.com?subject=Event%20Control%20Software">amirhamja.me251@gmail.com</a><small>Just email me. Made by <b>Amir Hamja</b></small><button id="bx">Close</button></dialog><dialog id="gd" aria-label="ব্যবহারের গাইড"><nav id="gn"></nav><div id="gc"></div><footer><button class="txt" id="gq">বন্ধ করুন</button><div class="sp"></div><button id="gp">আগের ধাপ</button><button class="pri" id="gx"></button></footer></dialog><input type="file" id="fi" hidden>
+<script>
+'use strict';
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],KEY='jmu-carnival-v1';
+const h=(t,p={},...k)=>{const e=document.createElement(t);for(const[a,v]of Object.entries(p))a in e&&a!=='list'?e[a]=v:e.setAttribute(a,v);e.append(...k.filter(x=>x!=null));return e};
+const uid=()=>Math.random().toString(36).slice(2,9),bn=n=>String(n).replace(/\d/g,d=>'০১২৩৪৫৬৭৮৯'[d]),p2=n=>String(n).padStart(2,'0');
+const ms=s=>{const n=s<0;s=Math.abs(Math.round(s));return(n?'+':'')+p2(s/60|0)+':'+p2(s%60)};
+const M=n=>({src:'media/'+n});
+const guest=(i,name,role,topic,f)=>({id:'g'+i,type:'guest',name,role,topic,mins:30,status:'wait',on:true,video:M(f),thumb:M(`thumb${i}.jpg`),photo:{src:`assets/person${i}.webp`},photoCut:true,parts:{v:true,t:true,x:true},note:''});
+const scene=(id,s,title)=>({id,type:'scene',scene:s,title,mins:1,on:true,note:''});
+const DEF=()=>({segs:[scene('logo','logo','কার্নিভালের লোগো'),scene('poster','poster','মূল পোস্টার'),scene('tr','transition','ট্রানজিশন'),scene('wel','welcome','Welcome Our Guests'),
+ guest(1,'Dipty Chowdhury','Media Person','Public Speaking','01_Dipty_Chowdhury_Entry.mp4'),guest(2,'Ahmed Reza','News Presenter, Jamuna TV','News Presentation','02_Ahmed_Reza_Entry.mp4'),guest(3,'Iklachur Rahman','Chief Multimedia Reporter, Kaler Kantho','Multimedia Journalism','03_Iklachur_Rahman_Entry.mp4'),guest(4,'Razibul Hasan','Head of Digital, Daily Kalerkantho','Public Interest Journalism','04_Razibul_Hasan_Entry.mp4'),guest(5,'Kamal Shahriar','Media Development Officer, BBC Media Action','Fact Checking','05_Kamal_Shahriar_Entry.mp4'),
+ scene('web','website','ওয়েবসাইট পরিচিতি'),{id:'webv',type:'media',kind:'video',title:'ওয়েবসাইট লঞ্চ ভিডিও',media:M('JMU_Website_Launch.mp4'),mins:1,on:true,note:''},scene('ty','thanks','Thank You')],
+ live:null,next:null,start:'10:00',guard:true,auto:false,vol:100,tauto:true,twarn:5,tmin:30,log:[],began:0,keys:{},lite:false,tick:'',la:'',lb:''});
+let D;try{D={...DEF(),...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch(e){D=DEF()}
+let saveT;const save=()=>{clearTimeout(saveT);saveT=setTimeout(saveNow,150)};
+const saveNow=()=>{clearTimeout(saveT);try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){say('সেভ করা যায়নি: '+e.message)}};
+// undo covers list changes: order, add, delete, edits made from the list
+const U=[];const mark=()=>{U.push(JSON.stringify(D.segs));if(U.length>40)U.shift();$('#undo').disabled=false};
+// files the person adds are kept in this browser's IndexedDB
+const db=new Promise((ok,no)=>{const r=indexedDB.open('jmu-media',1);r.onupgradeneeded=()=>r.result.createObjectStore('f');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const put=async(k,b)=>{const d=await db;return new Promise((ok,no)=>{const t=d.transaction('f','readwrite');t.objectStore('f').put(b,k);t.oncomplete=ok;t.onerror=t.onabort=()=>no(t.error)})};
+const BL={};const get=async k=>BL[k]||(BL[k]=await db.then(d=>new Promise((ok,no)=>{const r=d.transaction('f').objectStore('f').get(k);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})));
+// without graphics acceleration Chrome decodes on the processor: use the lighter 30 fps copies and stop the moving background
+const SW=(()=>{try{const g=document.createElement('canvas').getContext('webgl');if(!g)return true;const x=g.getExtension('WEBGL_debug_renderer_info');return/swiftshader|basic render|llvmpipe/i.test(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER))}catch(e){return true}})();
+const lite=()=>D.lite||SW,lighter=m=>m&&m.src&&(lite()||location.protocol.startsWith('http'))&&/^media\/[^/]+\.mp4$/.test(m.src)?{src:m.src.replace('media/','media/lite/')}:m;
+const res=async m=>!m?null:m.key?(b=>b?{blob:b}:{src:'missing'})(await get(m.key)):m;
+const URLS={};const view=async m=>!m?'':m.key?(URLS[m.key]=URLS[m.key]||URL.createObjectURL(await get(m.key)||new Blob())):m.src;
+const title=s=>s.type==='guest'?(s.name||'নাম নেই'):(s.title||s.heading||'নাম নেই');
+function cuesOf(s){if(s.type!=='guest')return[{id:s.id,s,part:'',label:title(s)}];const o=[],p=s.parts;
+ if(p.v)o.push({id:s.id+':v',s,part:'v',label:s.video?'ভিডিও':'এন্ট্রি'});if(p.t)o.push({id:s.id+':t',s,part:'t',label:'থাম্বনেল'});if(p.x)o.push({id:s.id+':x',s,part:'x',label:'ট্রানজিশন'});return o}
+const cues=()=>D.segs.filter(s=>s.on).flatMap(cuesOf);
+const full=c=>c?(c.s.type==='guest'?title(c.s)+' · '+c.label:c.label):'';
+const isVid=c=>c&&(c.part==='v'||(c.s.type==='media'&&c.s.kind==='video'));
+async function build(c){const s=c.s,o={id:c.id,seq:0};
+ if(s.type==='scene')return{...o,kind:'scene',scene:s.scene};
+ if(s.type==='media')return{...o,kind:s.media?s.kind:'text',heading:s.title,media:await res(lighter(s.media))};
+ if(s.type==='text')return{...o,kind:'text',heading:s.heading||s.title,sub:s.sub};
+ if(c.part==='x')return{...o,kind:'scene',scene:'transition'};
+ const g={name:s.name,role:s.role,topic:s.topic,photo:await res(s.photo),photoCut:!!s.photoCut};
+ if(c.part==='v')return s.video?{...o,kind:'video',media:await res(lighter(s.video)),poster:await res(s.thumb)}:{...o,...g,kind:'gintro'};
+ return s.thumb?{...o,kind:'image',media:await res(s.thumb)}:{...o,...g,kind:'gcard'}}
+// ---- outputs
+const fL=$('#mL iframe').contentWindow,fN=$('#mN iframe').contentWindow;let stage=null,seen=0,liveMsg=null,S={},O={black:false,logo:false,mute:false,l3:{on:false},tick:{on:false}},T={run:false,left:D.tmin*60,end:0};
+const post=(w,m)=>{try{w&&w.postMessage({app:'jmu',...m},'*')}catch(e){}};
+const outs=m=>{post(fL,m);post(stage,m)};
+const over=()=>{D.O=O;D.T=T;save();const o={...O,vol:D.vol/100,lite:lite(),timer:{...T,show:$('#tshow').checked,warn:D.twarn*60}};post(fL,{t:'over',o:{...o,aud:!stage}});post(stage,{t:'over',o})};
+let seq=Math.max(Date.now(),(D.seq||0)+1),busy=0;if(D.O)Object.assign(O,D.O);if(D.T)Object.assign(T,D.T);
+function nextCue(){const q=cues();if(D.next){const n=q.find(c=>c.id===D.next);if(n)return n;D.next=null}
+ let i=q.findIndex(c=>c.id===D.live);if(i<0&&D.live){ // the live item was removed or switched off: continue after its place
+  const id=D.live.split(':')[0],k=D.segs.findIndex(s=>s.id===id);const at=k<0?(D.liveAt||0):k;return q.find(c=>D.segs.indexOf(c.s)>=at&&!(c.s.id===id))||null}
+ return q[i+1]||null}
+async function take(c,how){if(!c)return;const my=++busy;const m=await build(c);if(my!==busy)return;m.seq=++seq;D.seq=m.seq;liveMsg=m;S={};const was=D.live;D.live=c.id;D.liveAt=D.segs.indexOf(c.s);D.next=null;arm(0);
+ O.black=O.logo=false;O.l3.on=false;outs({t:'take',cue:m});
+ if(!D.began)D.began=Date.now();D.log.push([Date.now(),full(c)]);if(D.log.length>800)D.log.shift();
+ D.segs.forEach(s=>{if(s.type==='guest'){if(s.id===c.s.id)s.status=c.part==='x'?'done':'live';else if(s.status==='live')s.status='done'}});
+ if(c.part==='t'&&D.tauto&&was!==c.id){T.left=c.s.mins*60;T.end=Date.now()+T.left*1000;T.run=true;T.by=1}else if(c.part!=='t'&&T.by){T.run=false;T.by=0}
+ over();say('');saveNow();draw();const li=$('.islive');li&&li.scrollIntoView({block:'nearest'})}
+async function preNext(){const c=nextCue(),k=c?JSON.stringify([c.id,c.s]):'';if(k===preNext.k)return;preNext.k=k;const m=c?await build(c):{kind:'none',id:''};m.seq=++seq;preNext.m=m;post(fN,{t:'take',cue:m});post(stage||fL,{t:'pre',cue:m})}
+let armed=0,lastGo=0;const arm=v=>{armed=v;$('#next').classList.toggle('arm',!!v)};
+function go(){const n=Date.now();if(n-lastGo<350)return;lastGo=n;const c=nextCue();if(!c)return say('এটাই শেষ। এর পরে আর কিছু নেই।');
+ if(D.guard&&!document.fullscreenElement&&S.media&&!S.paused&&!S.ended&&S.dur-S.time>.5&&S.seq===(liveMsg||{}).seq&&!(armed&&n-armed<2500)){arm(n);say('ভিডিও এখনো চলছে। পরেরটায় যেতে আরেকবার Next চাপুন।');setTimeout(()=>{if(armed===n){arm(0);say('')}},2500);return}take(c)}
+function back(){const q=cues(),i=q.findIndex(c=>c.id===D.live);if(i>0)take(q[i-1])}
+const cmd=(c,v)=>{if(S.media)outs({t:'cmd',c,v})};
+const say=t=>{$('#msg').textContent=t};
+function hello(w,from){if(liveMsg)post(w,{t:'take',cue:{...liveMsg,at:S.media&&!S.ended?S.time:(S.ended?Math.max(0,S.dur-.05):0),paused:!!S.paused&&S.media}});over();if(from==='stage'&&preNext.m)post(w,{t:'pre',cue:preNext.m})}
+addEventListener('message',e=>{const d=e.data;if(!d||d.app!=='jmu')return;
+ if(d.from==='stage'){if(e.source===fL||e.source===fN)return;const nw=stage!==e.source;stage=e.source;seen=Date.now();if(d.t==='bye'){seen=0;stage=null;over();return stat()}if(d.t==='hello'||nw)hello(stage,'stage');if(nw)stat()}
+ else if(e.source===fL){if(d.t==='hello')return hello(fL,'live');if(stage&&d.t==='status')return}
+ else if(e.source===fN){if(d.t==='hello'&&preNext.m)post(fN,{t:'take',cue:preNext.m});return}
+ else return;
+ if(d.t==='key')return key(d.key);
+ if(d.t==='error')return say('ফাইল চালানো যায়নি। সেটিংস থেকে “সব ফাইল পরীক্ষা করুন” চাপুন।');
+ if(d.t==='status'&&liveMsg&&d.seq===liveMsg.seq){const e0=S.ended;S=d;if(stage&&d.media)post(fL,{t:'sync',seq:d.seq,time:d.time,paused:d.paused});if(d.ended&&!e0&&D.auto)go();tr()}
+ if(d.t==='status'&&d.from==='stage'){S.blocked=d.blocked;stat()}});
+function stat(){const ok=stage&&Date.now()-seen<3000;$('#st').className=ok?(S.blocked?'bad':'ok'):'';$('#st span').textContent=ok?(S.blocked?'স্টেজ স্ক্রিনে একবার ক্লিক করুন':'আলাদা স্টেজ চালু'):'';$('#st').hidden=$('#pres').hidden=!!ok;$('#st').hidden=!ok;$('#open').hidden=!!ok}
+setInterval(()=>{if(stage&&Date.now()-seen>3000){stage=null;over()}stat()},1000);
+let wake=null;async function present(){if(document.fullscreenElement||stage)return;if(document.activeElement)document.activeElement.blur();if($('#dlg').open)$('#dlg').close();
+ try{await $('#mL .scr').requestFullscreen({navigationUI:'hide'})}catch(e){return say('ফুলস্ক্রিন করা যায়নি। আরেকবার চাপুন।')}
+ if(!D.live)take(nextCue());try{wake=await navigator.wakeLock.request('screen')}catch(e){}}
+$('#pres').onclick=present;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){wake&&wake.release().catch(()=>{});wake=null;draw()}shown()});
+// in the full-screen show the mouse works as in PowerPoint: left click = next
+$('#mL .scr').onclick=()=>{if(document.fullscreenElement)go()};$('#mL .scr').oncontextmenu=e=>{if(document.fullscreenElement)e.preventDefault()};
+const shown=()=>{const w=Math.round(screen.width*devicePixelRatio),hh=Math.round(screen.height*devicePixelRatio);$('#rz').textContent=`এই স্ক্রিন: ${w} × ${hh}`;$('#rz2').textContent=hh<1080?'১০৮০p-এর কম। Windows-এর Display settings থেকে রেজোলিউশন 1920 × 1080 করে নিলে সবচেয়ে পরিষ্কার দেখাবে।':'ভিডিও ও স্লাইড পুরো মানে দেখাবে।'};addEventListener('resize',shown);
+$('#open').onclick=()=>{const w=screen.availWidth;stage=window.open('stage.html','jmu-stage',`popup,width=1280,height=720,left=${(screen.availLeft||0)+w+40},top=60`);if(!stage)say('ব্রাউজার পপ-আপ আটকে দিয়েছে। অ্যাড্রেস বারের পাশে পপ-আপ Allow করুন।');else seen=Date.now()};
+function tr(){const m=S.media,r=S.dur-S.time;$('#pp').firstChild.data=S.paused?'চালান':'পজ';$$('#pp,#re,#sk').forEach(b=>b.disabled=!m);$('#rem').textContent=m?ms(Math.max(0,r)):'--:--';$('#rem').classList.toggle('end',!!m&&r<6);if(document.activeElement!==$('#sk')||!tr.d)$('#sk').value=m&&S.dur?S.time/S.dur*1000:0}
+$('#sk').onpointerdown=()=>tr.d=1;$('#sk').onchange=()=>{tr.d=0;$('#sk').blur()};$('#sk').oninput=e=>cmd('seek',e.target.value/1000*S.dur);
+$('#pp').onclick=()=>cmd(S.paused?'play':'pause');$('#re').onclick=()=>{cmd('seek',0);cmd('play')};
+$('#next').onclick=go;$('#prev').onclick=back;
+const tog=(k)=>{O[k]=!O[k];if(k==='black'&&O.black)O.logo=false;if(k==='logo'&&O.logo)O.black=false;over();btn()};
+$('#bk').onclick=()=>tog('black');$('#lg').onclick=()=>tog('logo');$('#mu').onclick=()=>tog('mute');
+function btn(){$('#bk').classList.toggle('on',O.black);$('#lg').classList.toggle('on',O.logo);$('#mu').classList.toggle('on',O.mute);$('#lt').textContent=O.l3.on?'সরিয়ে নিন':'স্টেজে দেখান';$('#lt').classList.toggle('on',O.l3.on);$('#kb').textContent=O.tick.on?'বন্ধ করুন':'স্টেজে চালান';$('#kb').classList.toggle('on',O.tick.on)}
+$('#vo').value=D.vol;$('#vo').oninput=e=>{D.vol=+e.target.value;over();save()};
+const liveSeg=()=>D.live&&D.segs.find(s=>s.id===D.live.split(':')[0]);
+function fillL3(){const s=liveSeg();if(!s||s.type!=='guest'){say('এখন কোনো গেস্ট লাইভ নেই।');return false}D.la=$('#la').value=s.name;D.lb=$('#lb').value=s.role||'';save();return true}
+$('#lf').onclick=()=>{if(fillL3()&&O.l3.on){O.l3={on:true,a:D.la,b:D.lb};over()}};
+$('#lt').onclick=()=>{if(!O.l3.on&&!$('#la').value.trim())return $('#la').focus();O.l3={on:!O.l3.on,a:$('#la').value,b:$('#lb').value};over();btn()};
+$('#kb').onclick=()=>{if(!O.tick.on&&!$('#kt').value.trim())return $('#kt').focus();O.tick={on:!O.tick.on,text:$('#kt').value.replace(/\s+/g,' ').trim()};over();btn()};
+[['la','la'],['lb','lb'],['kt','tick']].forEach(([i,k])=>{$('#'+i).value=D[k];$('#'+i).oninput=e=>{D[k]=e.target.value;save()}});
+const ACT={next:['পরেরটা',()=>go()],back:['আগেরটা',()=>back()],black:['কালো স্ক্রিন',()=>tog('black')],pause:['ভিডিও পজ/চালু',()=>$('#pp').click()]};let learn=null;
+const PAD={0:'next',15:'next',5:'next',7:'next',1:'back',14:'back',4:'back',6:'back',2:'pause',3:'black'};
+function ctl(code,nice){ // returns true when the press was used
+ if(learn){const a=learn;learn=null;if(code!=='Escape'){for(const k in D.keys)if(D.keys[k]===code)delete D.keys[k];D.keys[a]=code;save()}drawKeys();return true}
+ $('#kl').textContent='শেষ চাপা বাটন: '+nice;const a=Object.keys(D.keys).find(k=>D.keys[k]===code);if(a){ACT[a][1]();return true}return false}
+function drawKeys(){const K=$('#keys');K.textContent='';for(const[a,[n]]of Object.entries(ACT)){const b=h('button',{},learn===a?'এখন বাটনটা চাপুন…':D.keys[a]?'বদলান':'সেট করুন');b.onclick=()=>{learn=learn===a?null:a;drawKeys()};const x=h('button',{className:'txt'},'মুছুন');x.onclick=()=>{delete D.keys[a];save();drawKeys()};K.append(h('div',{className:'row',style:'margin-bottom:7px'},h('span',{style:'flex:1'},n,h('small',{style:'display:block;color:var(--mu)'},D.keys[a]?D.keys[a].replace('pad','গেমপ্যাড বাটন '):'সাধারণ বাটন')),b,D.keys[a]?x:null))}}
+const held={};function pads(){for(const p of navigator.getGamepads?navigator.getGamepads():[]){if(!p)continue;p.buttons.forEach((b,i)=>{const k=p.index+'-'+i;if(b.pressed&&!held[k]){if(!document.querySelector('dialog[open]')&&!ctl('pad'+i,'গেমপ্যাড '+i)&&PAD[i])ACT[PAD[i]][1]()}held[k]=b.pressed})}}
+setInterval(pads,30);
+function key(k,code){if(ctl(code||k,k===' '?'Space':k))return true;const l=k.toLowerCase();if([' ','arrowright','pagedown','enter','arrowdown'].includes(l))go();else if(['arrowleft','pageup','arrowup','backspace'].includes(l))back();else if(l==='b'||l==='.')tog('black');else if(l==='l')tog('logo');else if(l==='m')tog('mute');else if(l==='p')$('#pp').click();else if(l==='f')present();else return false;return true}
+addEventListener('keydown',e=>{if(e.key==='F5'&&!e.ctrlKey){e.preventDefault();if(gd.open)gd.close();if(bd.open)bd.close();return present()}if(['Control','Shift','Alt','Meta'].includes(e.key)||e.ctrlKey||e.altKey||e.metaKey||document.querySelector('dialog[open]'))return;const t=e.target,ty=t.matches('input:not([type=checkbox]):not([type=range]),textarea,select');if(ty){if(e.key==='Escape')t.blur();return}if(e.repeat){if(e.key===' ')e.preventDefault();return}
+ if((e.key==='Enter'||e.key===' ')&&t.closest('button,.nm,input')&&t.id!=='next'&&t.matches(':focus-visible')&&!document.fullscreenElement&&!learn)return;if(key(e.key)){e.preventDefault();if(t.matches('button'))t.blur()}});
+addEventListener('keyup',e=>{if(e.key===' '&&e.target.id==='next')e.preventDefault()});
+// clicked buttons drop focus so Space and the clicker always mean Next
+document.addEventListener('click',e=>{const b=e.target.closest('button');if(b&&e.detail&&!document.querySelector('dialog[open]'))b.blur()});
+// ---- timer
+const left=()=>T.run?(T.end-Date.now())/1000:T.left;
+$('#tgo').onclick=()=>{if(T.run){T.left=left();T.run=false}else{if(T.left<=0)T.left=D.tmin*60;T.end=Date.now()+T.left*1000;T.run=true}T.by=0;over()};
+const setT=m=>{D.tmin=m;$('#tmin').value=m;T.left=m*60;T.end=Date.now()+T.left*1000;T.by=0;save();over()};
+$$('#tm [data-m]').forEach(b=>b.onclick=()=>setT(+b.dataset.m));$('#tmin').value=D.tmin;$('#tmin').onchange=e=>setT(Math.max(1,+e.target.value||30));
+const bump=s=>{T.run?T.end+=s*1000:T.left+=s;over()};$('#tp1').onclick=()=>bump(60);$('#tm1').onclick=()=>bump(-60);
+$('#twarn').value=D.twarn;$('#twarn').onchange=e=>{D.twarn=Math.max(0,+e.target.value||0);save();over()};$('#tshow').onchange=over;
+for(const[i,k]of[['tauto','tauto'],['guard','guard'],['auto','auto'],['lite','lite']]){$('#'+i).checked=D[k];$('#'+i).onchange=e=>{D[k]=e.target.checked;over()}}
+$('#sst').value=D.start;$('#sst').onchange=e=>{D.start=e.target.value||'10:00';save();draw()};
+setInterval(()=>{const n=new Date();$('#now').textContent=n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit',second:'2-digit'});const s=D.began?(n-D.began)/1000|0:0;$('#el').textContent=p2(s/3600|0)+':'+p2(s/60%60|0)+':'+p2(s%60);const r=left();$('#big').textContent=ms(r);$('#big').className='num'+(r<0?' over':r<=D.twarn*60&&T.run?' warn':'');$('#tgo').textContent=T.run?'থামান':'শুরু'},200);
+// ---- list
+let sel=D.segs[4]&&D.segs[4].id,drag=null;const ST={wait:'অপেক্ষায়',here:'এসে গেছেন',live:'মঞ্চে',done:'শেষ',no:'আসছেন না'};
+const clock=m=>{m=((m%1440)+1440)%1440;return bn(((m/60|0)%12||12)+':'+p2(m%60|0))};
+function move(id,to){const i=D.segs.findIndex(s=>s.id===id);if(i<0)return;mark();const[x]=D.segs.splice(i,1);D.segs.splice(to>i?to-1:to,0,x);save();draw()}
+function draw(){const L=$('#list'),n=nextCue(),y=L.scrollTop;let[a,b]=D.start.split(':').map(Number),t=a*60+b,g=0;L.textContent='';
+ D.segs.forEach((s,i)=>{const q=cuesOf(s),isL=D.live&&D.live.split(':')[0]===s.id,isN=n&&n.s===s,G=s.type==='guest';if(G&&s.on)g++;
+  const li=h('li',{className:'sg'+(sel===s.id?' sel':'')+(s.on?'':' off')+(isL?' islive':isN?' isnext':'')});li.dataset.id=s.id;
+  const gr=h('span',{className:'gr',title:'টেনে সরান',draggable:true},'⠿');gr.ondragstart=e=>{drag=s.id;e.dataTransfer.setData('text/plain',s.id);e.dataTransfer.effectAllowed='move';e.dataTransfer.setDragImage(li,10,10)};gr.ondragend=()=>{drag=null;$$('.drop').forEach(x=>x.classList.remove('drop'))};
+  li.ondragover=e=>{if(!drag)return;e.preventDefault();$$('.drop').forEach(x=>x.classList.remove('drop'));const R=li.getBoundingClientRect();li._a=e.clientY>R.top+R.height/2;const x=li._a?li.nextElementSibling:li;x&&x.classList.add('drop')};li.ondrop=e=>{e.preventDefault();if(drag){const d=drag;drag=null;move(d,i+(li._a?1:0))}};
+  const nm=h('div',{className:'nm',tabIndex:0,title:title(s)},(G&&s.on?bn(g)+'. ':'')+title(s));nm.onclick=()=>{sel=s.id;tab('ed');draw()};nm.onkeydown=e=>{if(e.key==='Enter')nm.onclick()};
+  const mt=h('div',{className:'mt'},s.on?clock(t)+(G?' · '+bn(s.mins)+' মিনিট · '+ST[s.status]:''):'বন্ধ করা আছে');
+  const up=h('button',{title:'উপরে',disabled:!i},'↑'),dn=h('button',{title:'নিচে',disabled:i===D.segs.length-1},'↓');up.onclick=()=>move(s.id,i-1);dn.onclick=()=>move(s.id,i+2);
+  const cs=h('div',{className:'cs'});q.forEach(c=>{const k=D.live===c.id,x=n&&n.id===c.id;const bt=h('button',{className:k?'live':x?'next':'',title:'এক ক্লিক: পরেরটা হিসেবে রাখুন। ডাবল ক্লিক: এখনই লাইভ।'},G?c.label:(k?'LIVE':x?'NEXT':'পরেরটা করুন'));bt.onclick=()=>{D.next=c.id;save();draw()};bt.dataset.c=c.id;cs.append(bt)});
+  li.append(gr,h('div',{style:'min-width:0'},nm,mt),h('div',{className:'mv'},up,dn));if(s.on)li.append(cs);L.append(li);if(s.on)t+=+s.mins||0});L.scrollTop=y;
+ const lc=D.live&&D.segs.flatMap(cuesOf).find(c=>c.id===D.live);$('#tL').textContent=lc?full(lc):'এখনো শুরু হয়নি';$('#tN').textContent=n?full(n):'আর কিছু নেই';$('#vb').hidden=!isVid(n);$('#note').textContent=n&&n.s.note||'';
+ const N=$('#next');N.disabled=!n;N.textContent='';N.append(n?(D.live?'পরেরটা: ':'শুরু করুন: ')+full(n):'শেষ',h('kbd',{},'Space'));$('#prev').disabled=!lc||cues().findIndex(c=>c.id===D.live)<1;
+ btn();tr();drawLog();preNext()}
+// double click survives the redraw because it is matched by cue id
+let lc0='',lt0=0;$('#list').addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;const n=Date.now();if(lc0===b.dataset.c&&n-lt0<450){e.stopPropagation();const c=cues().find(x=>x.id===lc0);lc0='';take(c)}else{lc0=b.dataset.c;lt0=n}},true);
+$('#undo').onclick=()=>{const u=U.pop();if(u){D.segs=JSON.parse(u);$('#undo').disabled=!U.length;save();draw();edit()}};
+const tab=t=>{$$('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));$$('.pane').forEach(p=>p.hidden=p.id!==t);if(t==='ed')edit()};$$('.tabs button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+// ---- editor
+const pick=acc=>new Promise(r=>{const f=$('#fi');f.value='';f.accept=acc;f.onchange=()=>r(f.files[0]||null);f.oncancel=()=>r(null);f.click()});
+function edit(){const E=$('#ed'),s=D.segs.find(x=>x.id===sel);E.textContent='';if(!s){E.append(h('p',{},'বাঁ পাশের তালিকা থেকে একটা বেছে নিন।'));return}
+ let touched=false;const ch=()=>{if(!touched){touched=true}save();draw()};const bef=()=>{if(!touched)mark()};
+ const F=(lab,k,tp='text')=>{const i=h(tp==='area'?'textarea':'input',tp==='area'?{}:{type:tp});i.value=s[k]??'';if(tp==='number')i.min=0;i.oninput=()=>{bef();s[k]=tp==='number'?Math.max(0,+i.value||0):i.value;ch()};return h('label',{className:'f'},lab,i)};
+ const C=(lab,g,v)=>{const i=h('input',{type:'checkbox',checked:g()});i.onchange=()=>{mark();v(i.checked);save();draw()};return h('label',{className:'ck'},i,lab)};
+ const Md=(lab,k,acc,none)=>{const m=s[k],w=h('div',{className:'md'}),vid=acc.startsWith('video');let th=h('div',{className:'th'},'খালি');if(m){th=h(vid?'video':'img',{className:'th',muted:true,preload:'metadata'});view(m).then(u=>th.src=u+(vid?'#t=14':''))}
+  const b=h('button',{},m?'বদলান':'ফাইল দিন');b.onclick=async()=>{const f=await pick(acc);if(!f)return;const id='f'+uid();say('ফাইল যোগ হচ্ছে…');try{await put(id,f)}catch(e){return say('ফাইল রাখা যায়নি। ডিস্কে জায়গা আছে কিনা দেখুন।')}mark();s[k]={key:id,name:f.name};if(k==='photo')s.photoCut=/png|webp/.test(f.type);if(k==='media')s.kind=f.type.startsWith('video')?'video':'image';say('');save();draw();edit()};
+  const r=h('button',{className:'txt'},'সরান');r.onclick=()=>{mark();s[k]=null;save();draw();edit()};w.append(th,h('div',{},lab,h('small',{},m?(m.name||m.src.split('/').pop()):none)),h('div',{},b,m?r:null));return w};
+ if(s.type==='guest'){const S1=h('select');Object.entries(ST).forEach(([k,v])=>S1.append(h('option',{value:k},v)));S1.value=s.status;S1.onchange=()=>{mark();s.status=S1.value;if(S1.value==='no')s.on=false;else s.on=true;save();draw();edit()};
+  const nf=F('নাম','name');
+  // the designed videos and thumbnails carry the name inside the picture, so it cannot be changed here yet
+  if((s.video&&s.video.src)||(s.thumb&&s.thumb.src)){nf.classList.add('lock');nf.title='নাম বদলানোর সুবিধা এখনো তৈরি হচ্ছে';const i=nf.querySelector('input');i.disabled=true;nf.prepend(h('em',{},'আন্ডার ডেভেলপমেন্ট'))}
+  E.append(h('h3',{},'গেস্টের তথ্য'),nf,F('পরিচয়','role'),F('ওয়ার্কশপের বিষয়','topic'),h('div',{className:'g2'},F('সময় (মিনিট)','mins','number'),h('label',{className:'f'},'অবস্থা',S1)),
+   h('h3',{},'ছবি ও ভিডিও'),Md('এন্ট্রি ভিডিও','video','video/*','না দিলে সফটওয়্যার নিজে এন্ট্রি বানাবে'),Md('থাম্বনেল','thumb','image/*','না দিলে নিজে থাম্বনেল বানাবে'),Md('গেস্টের ছবি','photo','image/*','ব্যাকগ্রাউন্ড ছাড়া PNG সবচেয়ে ভালো'),
+   h('h3',{},'কী কী দেখাবে'),C('এন্ট্রি ভিডিও',()=>s.parts.v,v=>s.parts.v=v),C('থাম্বনেল (কথা বলার সময় থাকবে)',()=>s.parts.t,v=>s.parts.t=v),C('শেষে ট্রানজিশন',()=>s.parts.x,v=>s.parts.x=v))}
+ else if(s.type==='text')E.append(h('h3',{},'লেখার স্লাইড'),F('বড় লেখা','heading'),F('ছোট লেখা','sub'),F('সময় (মিনিট)','mins','number'));
+ else{E.append(h('h3',{},s.type==='media'?'ছবি বা ভিডিও':'স্লাইড'),F('তালিকায় নাম','title'),F('সময় (মিনিট)','mins','number'));if(s.type==='media')E.append(Md('ফাইল','media',s.kind==='video'?'video/*,image/*':'image/*,video/*','এখনো ফাইল দেওয়া হয়নি'))}
+ E.append(F('নিজের জন্য নোট (শুধু এখানে দেখাবে)','note','area'),C('অনুষ্ঠানে চালু আছে',()=>s.on,v=>{s.on=v;if(s.type==='guest'&&v&&s.status==='no')s.status='wait'}));
+ const dup=h('button',{},'কপি করুন'),del=h('button',{className:'danger'},'মুছে ফেলুন');dup.onclick=()=>{mark();const c=JSON.parse(JSON.stringify(s));c.id='s'+uid();if(c.status)c.status='wait';D.segs.splice(D.segs.indexOf(s)+1,0,c);sel=c.id;save();draw();edit()};
+ del.onclick=()=>{mark();const i=D.segs.indexOf(s);if(liveSeg()===s)D.liveAt=i;D.segs.splice(i,1);sel=(D.segs[i]||D.segs[i-1]||{}).id;save();draw();edit();say('মুছে ফেলা হয়েছে। “আগেরটা ফেরান” চাপলে ফিরে আসবে।')};E.append(h('div',{className:'row',style:'margin-top:14px'},dup,del))}
+// ---- guide for people who open the site for the first time
+const WEB=location.protocol.startsWith('http');
+const GD=[
+ {t:'এক স্ক্রিনে চালানো',p:'ল্যাপটপে যা দেখা যাবে, প্রজেক্টরেও তা-ই দেখা যাবে।',s:['HDMI কেবল দিয়ে প্রজেক্টরটা ল্যাপটপে লাগান।','কীবোর্ডে Win + P চেপে Duplicate বেছে নিন।','এই পেজের উপরে “প্রেজেন্ট শুরু করুন” চাপুন, অথবা F5।','কন্ট্রোলারের Next বা কীবোর্ডের Space চাপলে পরেরটা আসবে।','ভিডিও নিজে চলবে, আর শেষ হলে শেষ ছবিতে থেমে থাকবে। শেষ হওয়ার পর Next চাপুন।'],n:'Esc চাপলে এই কন্ট্রোল প্যানেল ফিরে আসে, আর দর্শকও সেটা দেখতে পায়। ভুলে চাপলে আবার F5 চাপুন, যেখানে ছিলেন সেখান থেকেই চলবে।'},
+ {t:'আলাদা ডিসপ্লে যোগ করা',p:'ল্যাপটপে আপনার কন্ট্রোল থাকবে, প্রজেক্টরে শুধু অনুষ্ঠান দেখা যাবে।',s:['কীবোর্ডে Win + P চেপে Extend বেছে নিন।','এই পেজের উপরে “আলাদা স্টেজ উইন্ডো” চাপুন। নতুন একটা উইন্ডো খুলবে।','উইন্ডোটা মাউস দিয়ে টেনে প্রজেক্টরের স্ক্রিনে নিয়ে যান।','ওই উইন্ডোতে “ফুলস্ক্রিন চালু করুন” চাপুন। এই ক্লিকটা না করলে সাউন্ড আসবে না।','এবার ল্যাপটপের প্যানেল থেকে Next চাপুন।'],n:'উইন্ডো না খুললে ব্রাউজার পপ-আপ আটকে দিয়েছে। অ্যাড্রেস বারের ডান পাশের আইকন থেকে পপ-আপ Allow করুন।'},
+ {t:'অনুষ্ঠান কন্ট্রোল করা',p:'লাল রঙের LIVE মানে দর্শক এখন যা দেখছে। সবুজ রঙের NEXT মানে এরপর যা আসবে।',s:['সবুজ বড় বাটন, Space বা কন্ট্রোলারের Next: পরেরটা চালায়।','তালিকার কোনো অংশে এক ক্লিক করলে সেটা NEXT হয়, ডাবল ক্লিক করলে সাথে সাথে LIVE হয়।','P: ভিডিও পজ। B: কালো স্ক্রিন। L: শুধু লোগো। M: মিউট।','টাইমার ট্যাব: গেস্টের কত সময় বাকি।','ঘোষণা ট্যাব: স্ক্রিনের নিচে চলমান লেখা দেখানো যায়।'],n:'কন্ট্রোলারের কোনো বাটন কাজ না করলে সেটিংস ট্যাবে গিয়ে “কন্ট্রোলার” অংশ থেকে সেট করে নিন।'},
+ {t:'গেস্ট আগে-পরে ও নতুন গেস্ট',p:'অনুষ্ঠান চলার মাঝেও তালিকা বদলানো যায়।',s:['ক্রম বদলাতে গেস্টের বাঁ পাশের ডট ধরে টানুন, অথবা ↑ ↓ চাপুন।','নতুন গেস্টের জন্য “+ যোগ”, তারপর “নতুন গেস্ট” চাপুন।','নাম, পরিচয়, বিষয় আর ছবি দিন। ভিডিও না দিলেও এন্ট্রি তৈরি হয়ে যাবে।','কেউ না এলে তাঁর “অবস্থা” থেকে “আসছেন না” বেছে নিন।','ভুল হলে “আগেরটা ফেরান” চাপুন।'],n:'আগে থেকে থাকা গেস্টদের নাম বদলানোর সুবিধা এখনো তৈরি হচ্ছে।'},
+ {t:'শুরুর আগে দেখে নিন',p:'অনুষ্ঠানের অন্তত আধা ঘণ্টা আগে এগুলো মিলিয়ে নিন।',s:['সেটিংস থেকে “সব ফাইল পরীক্ষা করুন” চাপুন।','একটা ভিডিও চালিয়ে হলের স্পিকারে সাউন্ড শুনুন।','কন্ট্রোলারের Next আর Back চেপে দেখুন।','Windows-এর Display settings-এ রেজোলিউশন 1920 × 1080 রাখুন।','রিহার্সাল শেষে সেটিংস থেকে “ঘড়ি ও লগ নতুন করে শুরু” চাপুন।'],n:WEB?'ওয়েবসাইট থেকে চালালে ভালো ইন্টারনেট লাগবে। হলে নেট দুর্বল হলে GitHub থেকে পুরো ফোল্ডারটা নামিয়ে START Event Control ফাইল দিয়ে চালান।':'তালিকার সব পরিবর্তন এই কম্পিউটারে নিজে থেকে সেভ হয়।'}];
+// steps that differ on a Mac, by page number
+const MAC={
+ 0:{s:['প্রজেক্টরটা MacBook-এ লাগান। HDMI পোর্ট না থাকলে USB-C to HDMI অ্যাডাপ্টার লাগবে।','Apple মেনু থেকে System Settings খুলে Displays-এ যান।','প্রজেক্টরের ছবিতে ক্লিক করুন, তারপর “Use as” থেকে Mirror for Built-in Display বেছে নিন।','এই পেজের উপরে “প্রেজেন্ট শুরু করুন” চাপুন, অথবা কীবোর্ডের F।','কন্ট্রোলারের Next বা Space চাপলে পরেরটা আসবে। ভিডিও শেষ হলে শেষ ছবিতে থেমে থাকবে, তখন Next চাপুন।'],n:'Esc চাপলে এই কন্ট্রোল প্যানেল ফিরে আসে, আর দর্শকও সেটা দেখতে পায়। ভুলে চাপলে আবার F চাপুন। macOS-এর ভার্সনভেদে মেনুর লেখা একটু আলাদা হতে পারে।'},
+ 1:{s:['Apple মেনু থেকে System Settings খুলে Displays-এ যান।','প্রজেক্টরের ছবিতে ক্লিক করুন, তারপর “Use as” থেকে Extended display বেছে নিন।','এই পেজের উপরে “আলাদা স্টেজ উইন্ডো” চাপুন। নতুন একটা উইন্ডো খুলবে।','উইন্ডোটা টেনে প্রজেক্টরের স্ক্রিনে নিয়ে যান।','ওই উইন্ডোতে “ফুলস্ক্রিন চালু করুন” চাপুন। এই ক্লিকটা না করলে সাউন্ড আসবে না।','এবার MacBook-এর প্যানেল থেকে Next চাপুন।'],n:'উইন্ডো না খুললে ব্রাউজার পপ-আপ আটকে দিয়েছে, অ্যাড্রেস বার থেকে Allow করুন। সাউন্ড না এলে System Settings > Sound > Output থেকে প্রজেক্টর বা স্পিকার বেছে নিন।'},
+ 4:{s:['সেটিংস থেকে “সব ফাইল পরীক্ষা করুন” চাপুন।','System Settings > Sound > Output ঠিক আছে কি না দেখে একটা ভিডিওর সাউন্ড হলের স্পিকারে শুনুন।','কন্ট্রোলারের Next আর Back চেপে দেখুন।','System Settings > Displays-এ প্রজেক্টরের রেজোলিউশন 1920 × 1080 রাখুন।','রিহার্সাল শেষে সেটিংস থেকে “ঘড়ি ও লগ নতুন করে শুরু” চাপুন।'],n:'Mac-এ Chrome ব্যবহার করুন। ওয়েবসাইট থেকে চালালে ভালো ইন্টারনেট লাগবে। নেট দুর্বল হলে পুরো ফোল্ডারটা নামিয়ে index.html ফাইলটা Chrome দিয়ে খুলুন।'}};
+const isMac=/mac/i.test(navigator.platform);let os=isMac?'mac':'win';try{os=localStorage.getItem('jmu-os')||os}catch(e){}
+const setOs=v=>{os=v;try{localStorage.setItem('jmu-os',v)}catch(e){}};
+if(isMac)$('#pres kbd').textContent='F';
+const gd=$('#gd');let gi=0;
+function guide(i){gi=Math.max(0,Math.min(GD.length-1,i));const x={...GD[gi],...(os==='mac'?MAC[gi]:{})},N=$('#gn'),C=$('#gc');N.textContent='';C.textContent='';
+ const q=h('div',{className:'os'});[['win','Windows'],['mac','Mac']].forEach(([v,t])=>{const b=h('button',{},t);b.setAttribute('aria-pressed',os===v);b.onclick=()=>{setOs(v);guide(gi)};q.append(b)});N.append(h('p',{},'আপনার কম্পিউটার'),q);
+ GD.forEach((y,k)=>{const b=h('button',{},h('span',{},bn(k+1)),h('div',{},y.t,k<2?h('small',{className:k?'ok':'bad'},k?'রিকমেন্ডেড':'রিকমেন্ডেড না'):''));if(k===gi)b.setAttribute('aria-current','true');b.onclick=()=>guide(k);N.append(b)});
+ C.append(h('h2',{},x.t),h('p',{className:'lead'},x.p));
+ if(gi===0){const b=h('button',{},'দ্বিতীয় অপশনটা দেখুন');b.onclick=()=>guide(1);C.append(h('div',{className:'no'},h('b',{},'এভাবে চালানো রিকমেন্ড করা হচ্ছে না'),h('p',{},'এখানে এরপর কোন স্লাইড আসছে, আপনি দেখতে পাবেন না। অবশ্যই দ্বিতীয় অপশন “আলাদা ডিসপ্লে যোগ করা” ব্যবহার করুন।'),b))}
+ if(gi<4){const f=`assets/guide/${gi<2?os:''}${gi+1}.webp`,a=h('a',{href:f,target:'_blank',title:'বড় করে দেখুন'},h('img',{src:f,alt:'ছবিতে: '+x.t}));C.append(a)}
+ const o=h('ol');x.s.forEach(t=>o.append(h('li',{},t)));C.append(o,h('p',{className:'nb'},x.n));C.scrollTop=0;
+ $('#gp').disabled=!gi;$('#gx').textContent=gi===GD.length-1?'শেষ, শুরু করি':'পরের ধাপ';if(!gd.open)gd.showModal()}
+$('#gp').onclick=()=>guide(gi-1);$('#gx').onclick=()=>gi===GD.length-1?gd.close():guide(gi+1);$('#gq').onclick=()=>gd.close();$('#guide').onclick=()=>guide(0);
+gd.onclick=e=>{if(e.target===gd)gd.close()};
+const bd=$('#bd');$('#by').onclick=()=>bd.showModal();$('#bx').onclick=()=>bd.close();bd.onclick=e=>{if(e.target===bd)bd.close()};
+function welcome(){let seen=false;try{seen=localStorage.getItem('jmu-guide-seen')}catch(e){}if(seen||D.live)return;const ok=()=>{try{localStorage.setItem('jmu-guide-seen','1')}catch(e){}};
+ dlg.textContent='';const go=(v,t)=>{const a=h('button',{className:'pri'},t);a.onclick=()=>{setOs(v);dlg.close();guide(0)};return a},b=h('button',{className:'txt'},'গাইড ছাড়াই শুরু করুন');b.onclick=()=>dlg.close();dlg.addEventListener('close',ok,{once:true});
+ dlg.append(h('img',{src:'assets/logo.webp',alt:'JMU Media Carnival',style:'height:96px;display:block;margin:0 auto 16px'}),h('h2',{},'Event Control-এ স্বাগতম'),h('p',{style:'color:var(--mu);margin-bottom:18px'},'এখান থেকে পুরো অনুষ্ঠানের স্ক্রিন চালানো যায়। প্রথমবার হলে গাইডটা দেখে নিন। আপনার কম্পিউটার কোনটা, সিলেক্ট করুন। পরে উপরের “গাইড দেখুন” বাটনেও পাবেন।'),h('div',{className:'two'},go('win','Windows-এর গাইড'),go('mac','Mac-এর গাইড')),b);dlg.showModal()}
+const dlg=$('#dlg');dlg.onclick=e=>{if(e.target===dlg)dlg.close()};
+$('#add').onclick=()=>{dlg.textContent='';const o=h('div',{className:'opt'});const A=(t,d,f)=>{const b=h('button',{},t,h('small',{},d));b.onclick=()=>{dlg.close();mark();const x={id:'s'+uid(),on:true,mins:1,note:'',...f()};const k=D.segs.findIndex(s=>s.id===sel);let at=k+1;if(x.type==='guest'){const l=D.segs.map(s=>s.type).lastIndexOf('guest');at=l<0?D.segs.length:l+1}D.segs.splice(at,0,x);sel=x.id;save();draw();tab('ed');const i=$('#ed input');i&&i.focus()};o.append(b)};
+ A('নতুন গেস্ট','ভিডিও না থাকলেও চলবে, নাম আর ছবি দিলেই এন্ট্রি তৈরি হবে',()=>({type:'guest',name:'',role:'',topic:'',mins:30,status:'wait',video:null,thumb:null,photo:null,parts:{v:true,t:true,x:true}}));
+ A('লেখার স্লাইড','যেমন বিরতি, প্রশ্নোত্তর পর্ব',()=>({type:'text',heading:'বিরতি',sub:'',mins:15}));A('ছবি বা ভিডিও','নিজের যেকোনো ফাইল',()=>({type:'media',kind:'video',title:'নতুন ফাইল',media:null}));A('ট্রানজিশন','কার্নিভালের লোগো স্ক্রিন',()=>({type:'scene',scene:'transition',title:'ট্রানজিশন'}));
+ const c=h('button',{},'বাতিল');c.onclick=()=>dlg.close();dlg.append(h('h2',{},'কী যোগ করবেন?'),o,c);dlg.showModal()};
+const ask=(t,p,y,f)=>{dlg.textContent='';const a=h('button',{className:'pri'},y),b=h('button',{},'বাতিল');a.onclick=()=>{dlg.close();f()};b.onclick=()=>dlg.close();dlg.append(h('h2',{},t),h('p',{style:'margin-bottom:16px;color:var(--mu)'},p),h('div',{className:'row'},a,b));dlg.showModal()};
+// ---- settings
+const dl=(n,b)=>{const a=h('a',{href:URL.createObjectURL(b),download:n});a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)};
+const keys=segs=>segs.flatMap(s=>[s.video,s.thumb,s.photo,s.media]).filter(m=>m&&m.key).map(m=>m.key);
+// backup = one JSON line, then the added files' raw bytes, so big videos never pass through base64
+$('#ex').onclick=async()=>{const fs=[],bs=[];for(const k of new Set(keys(D.segs))){const b=await get(k);if(b){fs.push([k,b.type,b.size]);bs.push(b)}}dl('JMU_Carnival_Backup.jmu',new Blob([JSON.stringify({app:'jmu',D:{...D,live:null,next:null,O:null,T:null},fs})+'\n',...bs]))};
+$('#im').onclick=async()=>{const f=await pick('.jmu');if(!f)return;try{let n=0,txt='';const dec=new TextDecoder();while(!txt.includes('\n')&&n<f.size){txt+=dec.decode(await f.slice(n,n+65536).arrayBuffer(),{stream:true});n+=65536}const line=txt.slice(0,txt.indexOf('\n')),j=JSON.parse(line);if(j.app!=='jmu'||!Array.isArray(j.D.segs))throw 0;let o=new Blob([line+'\n']).size;for(const[k,t,z]of j.fs){const b=f.slice(o,o+z,t);await put(k,b);delete BL[k];delete URLS[k];o+=z}
+ ask('ব্যাকআপ খুলবেন?','এখনকার তালিকার জায়গায় ব্যাকআপের তালিকা বসবে।','খুলুন',()=>{D={...DEF(),...j.D};saveNow();closing=true;location.reload()})}catch(e){say('এটা সঠিক ব্যাকআপ ফাইল না।')}};
+$('#df').onclick=()=>ask('শুরুর তালিকায় ফিরবেন?','আপনার করা সব পরিবর্তন মুছে যাবে। রাখতে চাইলে আগে ব্যাকআপ নামান।','রিসেট করুন',()=>{D=DEF();saveNow();closing=true;location.reload()});
+$('#rs').onclick=()=>ask('ঘড়ি ও লগ নতুন করে শুরু?','রিহার্সালের পর আসল অনুষ্ঠানের আগে এটা চাপুন। তালিকার শুরুতে ফিরে যাবে।','নতুন করে শুরু',()=>{D.log=[];D.began=0;D.live=D.next=null;liveMsg=null;S={};D.segs.forEach(s=>{if(s.type==='guest'&&(s.status==='live'||s.status==='done'))s.status='wait'});T.run=false;T.by=0;O.l3.on=O.tick.on=O.black=O.logo=false;outs({t:'take',cue:{id:'',seq:++seq,kind:'none'}});over();saveNow();draw();edit()});
+function drawLog(){const L=$('#log');L.textContent='';D.log.slice(-60).reverse().forEach(([t,x])=>L.append(h('div',{},h('span',{className:'num'},new Date(t).toLocaleTimeString('en-US')),x)));if(!D.log.length)L.append(h('p',{},'এখনো কিছু চালানো হয়নি।'))}
+$('#lx').onclick=()=>dl('JMU_Carnival_Log.csv',new Blob(['﻿সময়,কী চলেছে\n'+D.log.map(([t,x])=>`"${new Date(t).toLocaleString('en-GB')}","${/^[=+\-@]/.test(x)?"'":''}${x.replace(/"/g,'""')}"`).join('\n')],{type:'text/csv'}));
+$('#chk').onclick=async()=>{const K=$('#ck');K.textContent='পরীক্ষা চলছে…';const R=[];for(const s of D.segs.filter(s=>s.on)){const L=s.type==='guest'?[['ভিডিও',s.video,1],['থাম্বনেল',s.thumb],['ছবি',s.photo]]:s.type==='media'?[['ফাইল',s.media,s.kind==='video']]:[];for(const[n,m,v]of L){if(!m){if(s.type==='media')R.push([title(s)+' · '+n,0]);continue}const u=await view(m);R.push([title(s)+' · '+n,await new Promise(r=>{const e=v?document.createElement('video'):new Image();const z=setTimeout(()=>r(0),8000),f=x=>{clearTimeout(z);r(x)};e.onerror=()=>f(0);if(v){e.preload='auto';e.muted=true;e.onloadeddata=()=>{f(1);e.removeAttribute('src');e.load()}}else e.onload=()=>f(1);e.src=u})])}}
+ K.textContent='';const bad=R.filter(r=>!r[1]).length;K.append(h('div',{},h('b',{},bad?bn(bad)+'টা ফাইলে সমস্যা':'সব ঠিক আছে, '+bn(R.length)+'টা ফাইল')));R.sort((a,b)=>a[1]-b[1]).forEach(([n,o])=>K.append(h('div',{},n,h('span',{className:o?'ok':'no'},o?'ঠিক আছে':'পাওয়া যায়নি'))))};
+let closing=false;addEventListener('beforeunload',e=>{saveNow();if(stage&&!closing){e.preventDefault();e.returnValue=''}});
+navigator.storage&&navigator.storage.persist&&navigator.storage.persist().catch(()=>{});
+// a reload in the middle of the show puts the same item back
+(async()=>{const c=D.live&&D.segs.flatMap(cuesOf).find(x=>x.id===D.live);if(c){const m=await build(c);m.seq=D.seq||++seq;m.paused=true;liveMsg=m;outs({t:'take',cue:m});if(isVid(c))setTimeout(()=>{if(!stage&&S.paused)say('পেজ রিলোড হয়েছে। ভিডিও পজ অবস্থায় আছে, “চালান” চাপুন।')},1800)}$('#sw').hidden=!SW;over();tab('ed');drawKeys();if(WEB)$('#swt').textContent='পুরো মসৃণ চালাতে Chrome-এর Settings > System থেকে graphics acceleration চালু করে Chrome আবার খুলুন।';shown();draw();welcome()})();
+</script></body></html>
